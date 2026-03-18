@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yoyo.studyroom.mapper.CheckInMapper">
+
+    <select id="selectDailyStats" resultType="java.util.Map">
+        SELECT DATE(check_in_time) AS study_date,
+               COALESCE(SUM(duration), 0) AS total_minutes,
+               COUNT(*) AS session_count
+        FROM check_in
+        WHERE user_id = #{userId}
+        AND check_out_time IS NOT NULL
+        AND check_in_time >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        GROUP BY DATE(check_in_time)
+        ORDER BY study_date DESC
+    </select>
+
+    <select id="selectRoomStats" resultType="java.util.Map">
+        SELECT sr.room_name,
+               sr.building,
+               COUNT(*) AS visit_count,
+               COALESCE(SUM(ci.duration), 0) AS total_minutes
+        FROM check_in ci
+        LEFT JOIN study_room sr ON ci.room_id = sr.id
+        WHERE ci.user_id = #{userId}
+        AND ci.check_out_time IS NOT NULL
+        GROUP BY ci.room_id, sr.room_name, sr.building
+        ORDER BY total_minutes DESC
+    </select>
+
+    <select id="selectRoomUsageStats" resultType="java.util.Map">
+        SELECT sr.id AS room_id,
+               sr.room_name,
+               sr.building,
+               COUNT(ci.id) AS total_checkins,
+               COALESCE(SUM(ci.duration), 0) AS total_minutes
+        FROM study_room sr
+        LEFT JOIN check_in ci ON sr.id = ci.room_id AND ci.check_out_time IS NOT NULL
+        WHERE sr.status = 1
+        GROUP BY sr.id, sr.room_name, sr.building
+        ORDER BY total_checkins DESC
+    </select>
+
+</mapper>

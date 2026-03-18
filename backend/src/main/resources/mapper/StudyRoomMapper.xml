@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yoyo.studyroom.mapper.StudyRoomMapper">
+
+    <select id="selectAvailableRooms" resultType="com.yoyo.studyroom.entity.StudyRoom">
+        SELECT sr.* FROM study_room sr
+        WHERE sr.status = 1
+        <if test="campus != null and campus != ''">
+            AND sr.campus = #{campus}
+        </if>
+        AND sr.id NOT IN (
+            SELECT DISTINCT rs.room_id FROM room_schedule rs
+            WHERE rs.day_of_week = #{dayOfWeek}
+            AND rs.start_section &lt;= #{section}
+            AND rs.end_section &gt;= #{section}
+            AND rs.start_week &lt;= #{week}
+            AND rs.end_week &gt;= #{week}
+        )
+        ORDER BY sr.building, sr.room_name
+    </select>
+
+</mapper>

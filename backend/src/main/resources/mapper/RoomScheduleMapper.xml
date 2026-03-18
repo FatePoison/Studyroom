@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yoyo.studyroom.mapper.RoomScheduleMapper">
+
+    <select id="selectByRoomAndDay" resultType="com.yoyo.studyroom.entity.RoomSchedule">
+        SELECT * FROM room_schedule
+        WHERE room_id = #{roomId} AND day_of_week = #{dayOfWeek}
+        ORDER BY start_section ASC
+    </select>
+
+    <select id="countOccupiedSections" resultType="java.lang.Integer">
+        SELECT COALESCE(SUM(end_section - start_section + 1), 0)
+        FROM room_schedule
+        WHERE room_id = #{roomId}
+        AND day_of_week = #{dayOfWeek}
+        AND start_week &lt;= #{week}
+        AND end_week &gt;= #{week}
+    </select>
+
+</mapper>
